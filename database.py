@@ -10,23 +10,40 @@ backend_name = os.getenv("DB_BACKEND")
 # Dynamically import 'backends.sqlite' or 'backends.supabase'
 _db = importlib.import_module(f"backends.{backend_name}")
 
-class QueryBuilder:
-    def __init__(self, table: str):
-        self._table = table
-        self._columns = None
-        self._filters = {}
+def fetch(table: str):
+    """Retrieve a list of dicts from your set database."""
+    class QueryBuilder:
+        """A translator/command chainer for the fetch function."""
+        def __init__(self):
+            # QueryBuilder contains;
+            self._table = table # a table inherited from the outer scope
+            self._columns = None # a column/columns- the SELECT
+            self._filters = {} # filters to exclude cells- the WHERE
 
-    def select(self, *columns: str):
-        self._columns = list(columns)
-        return self
+        def select(self, *columns: str): # *columns means multiple (strings in this case) can be passed as a tuple
+            self._columns = list(columns) # converts the passed args to a list
+            return self # returns an updated version of QueryBuilder with the columns
 
-    def where(self, **kwargs):
-        self._filters.update(kwargs)
-        return self
+        def where(self, **kwargs): # **kwargs means multiple args can be passed as a dict
+            self._filters.update(kwargs) # update works just like it does in a database, but for python dicts
+            return self # returns an updated version of QueryBuilder with the columns
 
-    async def execute(self):
-        return await _db.query(self._table, self._filters, self._columns)
+        async def execute(self):
+            return await _db.query(self._table, self._filters, self._columns) # sends the translated args to the database- query() MUST exist in the backend chosen.
+    return QueryBuilder()
 
+def write(table: str):
+    """Insert or update a row in your set database."""
+    class UpsertBuilder:
+        """A translator/command chainer for the write function."""
+        def __init__(self):
+            self._table = table  # the table to upsert to e.g. "user_data", inherited from outer scope.
+            self._data = {}  # the data to insert/update
 
-def fetch(table: str) -> QueryBuilder:
-    return QueryBuilder(table)
+        def data(self, **kwargs):  # **kwargs converts keyword args to a dict
+            self._data = kwargs # does not need the update() in QueryBuilder as it is not
+            return self  # returns self so .execute() can be chained
+
+        async def execute(self):
+            return await _db.upsert(self._table, self._data)  # upsert() MUST exist in the backend chosen
+    return UpsertBuilder()

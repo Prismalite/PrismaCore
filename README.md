@@ -15,11 +15,6 @@ The API layer of Prismalite's bot system. An open-source project built to provid
 
 This repository contains the source code for PrismaCore.
 
-Branches:
-
-* `dev` (DEFAULT) - Active development branch used for testing new features
-* `main` - Stable version, ready for use.
-
 ## Setup
 
 1. Clone the repository:
