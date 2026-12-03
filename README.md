@@ -1,49 +1,20 @@
 # PrismaCore
 
-The API layer of Prismalite's bot system. An open-source project built to provide the architecture to expand PrismaBot to any platform.
+The base framework of Prismalite's 'PrismaBot' system. An open-source project built to provide the architecture to expand PrismaBot to any web platform with a unified core.
 
 ## Features
 
-* Supabase connection
+* Abstraction layer to allow for hotswappable database backends.
 
 ## Tech Stack
 
 * **Language:** Python
-* **Database:** Supabase (PostgreSQL)
+* **Pre-set databases:** Supabase (PostgreSQL), SQLite
 
 ## Development
 
-This repository contains the source code for PrismaCore.
-
-## Setup
-
-1. Clone the repository:
-
-```bash
-git clone <repository-url>
-cd PrismaBot
-```
-
-2. Create a virtual environment:
-
-```bash
-python -m venv .venv
-```
-
-3. Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-4. Add your environment variables/configuration files.
-
-5. Run the bot:
-
-```bash
-uvicorn main:app --host 0.0.0.0 --port 8000
-```
+This repository contains the source code for PrismaCore. You are more than welcome to re-use this code for your own bot implementations. The development of this project is assisted by AI, but I enforce a strict full-understanding of the workings of my code to ensure that it is as airtight as I can make it.
 
 ## Notes
 
-This project is in early development and is not currently live.
+This project is in early development and is not currently live. The goal is to bring it up to parity with the current, private, PrismaBot system, while open-sourcing and refining the existing platform to allow for easier iteration.
