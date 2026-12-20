@@ -8,7 +8,7 @@ load_dotenv()
 backend_name = os.getenv("DB_BACKEND")
 
 # Dynamically import 'backends.sqlite' or 'backends.supabase'
-_db = importlib.import_module(f"backends.{backend_name}")
+_db = importlib.import_module(f".backends.{backend_name}", package=__package__)
 
 def fetch(table: str):
     """Retrieve a list of dicts from your set database."""
