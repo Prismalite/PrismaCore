@@ -2,7 +2,12 @@ import sqlite3
 import asyncio
 import os
 
-DB_PATH = os.getenv("SQLITE_PATH", "prisma.db")
+DB_PATH = None
+
+def connect():
+    """Read the database location from the environment."""
+    global DB_PATH
+    DB_PATH = os.getenv("DB_PATH") or "prisma.db"  # "or" also covers an empty value
 
 async def query(table, filters, columns):
     """sqlite query that returns a list of dicts (a queried table)"""

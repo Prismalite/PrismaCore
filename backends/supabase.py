@@ -1,21 +1,24 @@
 import asyncio
 import os
 from supabase import create_client, Client
-from dotenv import load_dotenv
 
-load_dotenv()
+_client: Client | None = None
 
-SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_KEY = os.getenv("SUPABASE_KEY")
-
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+def connect():
+    """Create the Supabase client from the environment."""
+    global _client
+    url = os.getenv("SUPABASE_URL")
+    key = os.getenv("SUPABASE_KEY")
+    if not url or not key:
+        raise RuntimeError("Set SUPABASE_URL and SUPABASE_KEY to use Supabase")
+    _client = create_client(url, key)
 
 async def query(table, filters, columns):
     """Supabase query matching the abstraction layer — returns a list of dicts."""
     def _blocking():
         col_str = ", ".join(columns) if columns else "*"
 
-        q = supabase.table(table).select(col_str)
+        q = _client.table(table).select(col_str)
 
         if filters:
             for column, value in filters.items():
@@ -28,7 +31,7 @@ async def query(table, filters, columns):
 async def upsert(table, data):
     """Supabase upsert — Supabase handles PK conflict resolution automatically."""
     def _blocking(): return (
-        supabase.table(table)
+        _client.table(table)
         .upsert(data)
         .execute()
     )

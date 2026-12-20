@@ -2,13 +2,18 @@ import os
 import importlib
 from dotenv import load_dotenv
 
-load_dotenv()
+_db = None
 
-# Get the string name (e.g., "sqlite" or "supabase")
-backend_name = os.getenv("DB_BACKEND")
-
-# Dynamically import 'backends.sqlite' or 'backends.supabase'
-_db = importlib.import_module(f".backends.{backend_name}", package=__package__)
+def connect():
+    """Dynamically imports a 'backends.sqlite' or 'backends.supabase' style module on connect."""
+    global _db
+    if _db is None:
+        load_dotenv(find_dotenv(usecwd=True))  # the app's .env, not the core's
+        name = os.getenv("DB_BACKEND")
+        if not name:
+            raise RuntimeError("DB_BACKEND is not set")
+        _db = importlib.import_module(f".backends.{name}", package=__package__)
+    return _db
 
 def fetch(table: str):
     """Retrieve a list of dicts from your set database."""
