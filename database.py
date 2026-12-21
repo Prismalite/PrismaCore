@@ -1,6 +1,6 @@
 import os
 import importlib
-from dotenv import load_dotenv
+from dotenv import load_dotenv, find_dotenv
 
 _db = None
 
@@ -12,7 +12,9 @@ def connect():
         name = os.getenv("DB_BACKEND")
         if not name:
             raise RuntimeError("DB_BACKEND is not set")
-        _db = importlib.import_module(f".backends.{name}", package=__package__)
+        module = importlib.import_module(f".backends.{name}", package=__package__)
+        module.connect()
+        _db = module
     return _db
 
 def fetch(table: str):
