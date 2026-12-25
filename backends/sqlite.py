@@ -9,7 +9,7 @@ def connect():
     global DB_PATH
     DB_PATH = os.getenv("DB_PATH") or "prisma.db"  # "or" also covers an empty value
 
-async def query(table, filters, columns):
+async def query(table, filters, columns, order=None, limit=None):
     """sqlite query that returns a list of dicts (a queried table)"""
     def _blocking():
         conn = sqlite3.connect(DB_PATH)
@@ -18,14 +18,22 @@ async def query(table, filters, columns):
 
         cols = ", ".join(columns) if columns else "*" # formats colums in sqlite lang
         sql = f"SELECT {cols} FROM {table}" # an f string for sqlite lang
+        params = [] # the values that fill each ? below, in the same order
 
         if filters:
             conditions = " AND ".join(f"{k} = ?" for k in filters) # joins all conditions with AND
             sql += f" WHERE {conditions}" # Makes it WHERE this AND that
-            cursor.execute(sql, list(filters.values())) # takes the value halves of the dicts and runs the sql against each value in the list
-        else:
-            cursor.execute(sql)
+            params += list(filters.values()) # the value halves of the dict, one per ?
 
+        if order:
+            column, desc = order # unpacks the (column, desc) tuple the builder stored
+            sql += f" ORDER BY {column} {'DESC' if desc else 'ASC'}" # DESC = biggest first
+
+        if limit is not None:
+            sql += " LIMIT ?" # keep only the first n rows of the ordered result
+            params.append(limit)
+
+        cursor.execute(sql, params) # fills each ? with the matching value, in order
         rows = [dict(row) for row in cursor.fetchall()] # turns the list of rows into a list of dicts
         conn.close() # closes sqlite databse
         return rows

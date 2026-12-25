@@ -13,7 +13,7 @@ def connect():
         raise RuntimeError("Set SUPABASE_URL and SUPABASE_KEY to use Supabase")
     _client = create_client(url, key)
 
-async def query(table, filters, columns):
+async def query(table, filters, columns, order = None, limit = None):
     """Supabase query matching the abstraction layer — returns a list of dicts."""
     def _blocking():
         col_str = ", ".join(columns) if columns else "*"
@@ -23,7 +23,11 @@ async def query(table, filters, columns):
         if filters:
             for column, value in filters.items():
                 q = q.eq(column, value)
-
+        if order:
+            _oc, _od = order
+            q.order(_oc,desc=_od)
+        if limit is not None:
+            q = q.limit(limit)
         result = q.execute()
         return result.data  # list of dicts
     return await asyncio.to_thread(_blocking)

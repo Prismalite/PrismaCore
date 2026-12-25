@@ -26,6 +26,8 @@ def fetch(table: str):
             self._table = table # a table inherited from the outer scope
             self._columns = None # a column/columns- the SELECT
             self._filters = {} # filters to exclude cells- the WHERE
+            self._order = None # Order of the query returned
+            self._limit = None # The maximum rows returned
 
         def select(self, *columns: str): # *columns means multiple (strings in this case) can be passed as a tuple
             self._columns = list(columns) # converts the passed args to a list
@@ -35,8 +37,16 @@ def fetch(table: str):
             self._filters.update(kwargs) # update works just like it does in a database, but for python dicts
             return self # returns an updated version of QueryBuilder with the columns
 
+        def order(self, column, desc= False): # the column to order and if its descending or not
+            self._order = column, desc
+            return self
+
+        def limit(self, n): # the amount of rows to return 
+            self._limit = n
+            return self
+
         async def execute(self):
-            return await _db.query(self._table, self._filters, self._columns) # sends the translated args to the database- query() MUST exist in the backend chosen.
+            return await _db.query(self._table, self._filters, self._columns, self._order, self._limit) # sends the translated args to the database- query() MUST exist in the backend chosen.
     return QueryBuilder()
 
 def write(table: str):
